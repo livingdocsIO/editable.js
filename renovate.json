@@ -5,7 +5,7 @@
   "dependencyDashboard": true,
   "labels": ["dependencies"],
   "baseBranches": [
-    "master"
+    "main"
   ],
   "rebaseWhen": "auto",
   "commitMessageExtra": "from {{{currentVersion}}} to {{#if isPinDigest}}{{{newDigestShort}}}{{else}}{{#if isMajor}}v{{{newMajor}}}{{else}}{{#if isSingleVersion}}v{{{newVersion}}}{{else}}{{#if newValue}}{{{newValue}}}{{else}}{{{newDigestShort}}}{{/if}}{{/if}}{{/if}}{{/if}}",
@@ -31,13 +31,13 @@
       "enabled": false
     },
     {
-      "matchBaseBranches": ["master"],
+      "matchBaseBranches": ["main"],
       "matchUpdateTypes": ["patch", "pin", "digest"],
       "automerge": true,
       "automergeType": "pr"
     },
     {
-      "matchBaseBranches": ["master"],
+      "matchBaseBranches": ["main"],
       "matchDepTypes": ["devDependencies"],
       "automerge": true,
       "automergeType": "pr"
