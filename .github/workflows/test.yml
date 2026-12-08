@@ -1,0 +1,55 @@
+name: Test
+
+# Push only: this repository is public, and a pull_request run from a fork would
+# execute its code on the self-hosted runners.
+on:
+  push:
+    branches: ["**"]
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: self-hosted
+    timeout-minutes: 15
+    steps:
+      - uses: livingdocsIO/actions/checkout@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+      - uses: livingdocsIO/actions/setup-node@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+        with: { node-version-file: .nvmrc }
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: ESLint
+        run: npm run lint
+
+  test:
+    name: Test
+    runs-on: self-hosted
+    timeout-minutes: 20
+    steps:
+      - uses: livingdocsIO/actions/checkout@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+
+      - name: Runner user
+        id: user
+        run: echo "id=$(id -u):$(id -g)" >> "$GITHUB_OUTPUT"
+
+      # The image brings Chrome for karma; it runs as the runner's user so the
+      # workspace stays writable for the later steps.
+      - name: Build and test
+        uses: livingdocsIO/actions/container@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+        with:
+          image: cypress/browsers:node-24.19.0-chrome-151.0.7922.137-1-ff-154.0-edge-151.0.4129.93-1
+          detach: false
+          volumes: .:/app
+          options: -w /app --user ${{ steps.user.outputs.id }}
+          env: |
+            HOME=/tmp
+            npm_config_cache=/tmp/.npm
+          command: sh -c "npm ci && npm run build -s && npm run test:ci -s"

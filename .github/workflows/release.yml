@@ -1,0 +1,59 @@
+name: Release
+
+# The runner hands out ID tokens only on main and release-*, so on master this
+# job is stopped in "Set up runner" until the default branch is renamed to main.
+on:
+  push:
+    branches: [master]
+
+permissions:
+  actions: read
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: self-hosted
+    timeout-minutes: 30
+    concurrency:
+      group: release
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: livingdocsIO/actions/wait-for-workflow@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+        timeout-minutes: 25
+        with:
+          workflow: test.yml
+          job: Test
+
+      - uses: livingdocsIO/actions/checkout@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+      - uses: livingdocsIO/actions/setup-node@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+        with: { node-version: 24 }
+
+      - name: Build
+        run: |
+          npm ci --ignore-scripts
+          npm run build -s
+
+      - id: release
+        uses: livingdocsIO/actions/relcut@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+
+      - name: Publish examples to GitHub Pages
+        if: steps.release.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          pages="$RUNNER_TEMP/gh-pages"
+          git fetch "$remote" gh-pages
+          git worktree add --detach "$pages" FETCH_HEAD
+          cp -R examples/. "$pages/"
+          cd "$pages"
+          git add -A -f
+          if git diff --cached --quiet; then echo "GitHub Pages are up to date."; exit 0; fi
+          git -c user.name=livingdocs-machine -c user.email=machine@livingdocs.io commit -m "docs: publish the examples of $TAG"
+          git push "$remote" HEAD:gh-pages
