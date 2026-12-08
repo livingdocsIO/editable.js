@@ -1,10 +1,8 @@
 name: Release
 
-# The runner hands out ID tokens only on main and release-*, so on master this
-# job is stopped in "Set up runner" until the default branch is renamed to main.
 on:
   push:
-    branches: [master]
+    branches: [main]
 
 permissions:
   actions: read

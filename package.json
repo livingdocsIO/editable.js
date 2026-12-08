@@ -74,10 +74,7 @@
     "lint": "eslint"
   },
   "release": {
-    "extends": "@livingdocs/semantic-release-presets/npm-github-verify",
-    "branches": [
-      "master"
-    ]
+    "extends": "@livingdocs/semantic-release-presets/npm-github-verify"
   },
   "overrides": {
     "eslint-plugin-react": {

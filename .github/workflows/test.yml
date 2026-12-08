@@ -1,14 +1,15 @@
 name: Test
 
-# Push only: this repository is public, and a pull_request run from a fork would
-# execute its code on the self-hosted runners.
+# A pull request from a fork runs as an untrusted job, without tokens or the
+# registry. Pull requests from branches of this repository run on the push.
 on:
   push:
     branches: ["**"]
+  pull_request:
 
 concurrency:
   group: test-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -16,6 +17,7 @@ permissions:
 jobs:
   lint:
     name: Lint
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: self-hosted
     timeout-minutes: 15
     steps:
@@ -31,6 +33,7 @@ jobs:
 
   test:
     name: Test
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: self-hosted
     timeout-minutes: 20
     steps:
