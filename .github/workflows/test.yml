@@ -1,7 +1,9 @@
 name: Test
 
 # A pull request from a fork runs as an untrusted job, without tokens or the
-# registry. Pull requests from branches of this repository run on the push.
+# registry. Pull requests from branches of this repository run on the push;
+# their skipped pull_request job takes another name, because a skipped job
+# would pass the required check of the same name.
 on:
   push:
     branches: ["**"]
@@ -16,7 +18,7 @@ permissions:
 
 jobs:
   lint:
-    name: Lint
+    name: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) && 'Lint' || 'Lint (on push)' }}
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: self-hosted
     timeout-minutes: 15
@@ -32,7 +34,7 @@ jobs:
         run: npm run lint
 
   test:
-    name: Test
+    name: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) && 'Test' || 'Test (on push)' }}
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: self-hosted
     timeout-minutes: 20
