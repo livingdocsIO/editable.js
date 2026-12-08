@@ -1,0 +1,25 @@
+name: Lint
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+concurrency:
+  group: semantic-release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  commits:
+    name: Commit Messages
+    runs-on: self-hosted
+    timeout-minutes: 15
+    steps:
+      - uses: livingdocsIO/actions/checkout@ff10210e63afe176356fd7b1323913db413cef93
+      - uses: livingdocsIO/actions/relcut@ff10210e63afe176356fd7b1323913db413cef93
+        with:
+          command: check
+          check-run-id: ${{ job.check_run_id }}
