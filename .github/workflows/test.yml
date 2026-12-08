@@ -19,8 +19,8 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 15
     steps:
-      - uses: livingdocsIO/actions/checkout@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
-      - uses: livingdocsIO/actions/setup-node@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+      - uses: livingdocsIO/actions/checkout@ff10210e63afe176356fd7b1323913db413cef93
+      - uses: livingdocsIO/actions/setup-node@ff10210e63afe176356fd7b1323913db413cef93
         with: { node-version-file: .nvmrc }
 
       - name: Install dependencies
@@ -34,7 +34,7 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 20
     steps:
-      - uses: livingdocsIO/actions/checkout@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+      - uses: livingdocsIO/actions/checkout@ff10210e63afe176356fd7b1323913db413cef93
 
       - name: Runner user
         id: user
@@ -43,7 +43,7 @@ jobs:
       # The image brings Chrome for karma; it runs as the runner's user so the
       # workspace stays writable for the later steps.
       - name: Build and test
-        uses: livingdocsIO/actions/container@6015118fa1067ce9385c3a8ef24e90e8a9d97d04
+        uses: livingdocsIO/actions/container@ff10210e63afe176356fd7b1323913db413cef93
         with:
           image: cypress/browsers:node-24.19.0-chrome-151.0.7922.137-1-ff-154.0-edge-151.0.4129.93-1
           detach: false
