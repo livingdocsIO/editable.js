@@ -19,7 +19,7 @@ Via npm:
 npm install --save @livingdocs/editable.js
 ```
 
-You can either `require('@livingdocs/editable.js')` or find a prebuilt file in the npm bundle `dist/editable.js`.
+Import the named export, `import {Editable} from '@livingdocs/editable.js'`, or load the prebuilt bundle `dist/editable.js`, which defines the global `Editable`.
 
 ## Events Overview
 
@@ -110,7 +110,7 @@ npm run test:watch
 # run tests in Chrome, Firefox and Safari
 npm run test:all
 
-# javascript linting (configuration in .eslintrc)
+# javascript linting (configuration in eslint.config.js)
 npm run lint
 
 # build editable.js
