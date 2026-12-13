@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: write
+  issues: write
+  pull-requests: write
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: self-hosted
+    timeout-minutes: 30
+    concurrency:
+      group: release
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: livingdocsIO/actions/wait-for-workflow@a1f1914c28a41eff6ac716e134b57efd6510d60e
+        timeout-minutes: 25
+        with:
+          workflow: test.yml
+          job: Test
+
+      - uses: livingdocsIO/actions/checkout@a1f1914c28a41eff6ac716e134b57efd6510d60e
+      - uses: livingdocsIO/actions/setup-node@a1f1914c28a41eff6ac716e134b57efd6510d60e
+        with: { node-version: 24 }
+
+      - name: Build
+        run: |
+          npm ci --ignore-scripts
+          npm run build -s
+
+      - id: release
+        uses: livingdocsIO/actions/relcut@a1f1914c28a41eff6ac716e134b57efd6510d60e
+        with:
+          branches: main
+          publish: npm
+
+      - name: Publish examples to GitHub Pages
+        if: steps.release.outputs.tag != ''
+        uses: livingdocsIO/actions/gh-pages@a1f1914c28a41eff6ac716e134b57efd6510d60e
+        with:
+          directory: examples
+          message: "docs: publish the examples of ${{ steps.release.outputs.tag }}"
