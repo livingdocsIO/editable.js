@@ -1,4 +1,4 @@
-# editable.js [![Build Status](https://drone.livingdocs.io/api/badges/livingdocsIO/editable.js/status.svg)](https://drone.livingdocs.io/livingdocsIO/editable.js)
+# editable.js [![Test](https://github.com/livingdocsIO/editable.js/actions/workflows/test.yml/badge.svg)](https://github.com/livingdocsIO/editable.js/actions/workflows/test.yml)
 
 ## What is it about?
 
