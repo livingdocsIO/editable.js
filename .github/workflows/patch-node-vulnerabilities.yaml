@@ -12,6 +12,9 @@ jobs:
   patch-vulnerabilities:
     runs-on: self-hosted
     timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write # GITHUB_TOKEN approves the pull request
     steps:
       # A push or pull request made with GITHUB_TOKEN starts no workflows, so
       # the required checks would never report on the pull request.
@@ -23,7 +26,7 @@ jobs:
       - uses: livingdocsIO/actions/setup-node@a1f1914c28a41eff6ac716e134b57efd6510d60e
         with: { node-version: 24 }
       - id: patch
-        uses: livingdocsIO/actions/patch-vulnerabilities@a1f1914c28a41eff6ac716e134b57efd6510d60e
+        uses: livingdocsIO/actions/patch-vulnerabilities@9ec4f5988e0d7118e8904dfb22576b433fc50edc
         with:
           token: ${{ steps.token.outputs.token }}
           npm-token: ${{ secrets.NPM_TOKEN_READONLY }}
